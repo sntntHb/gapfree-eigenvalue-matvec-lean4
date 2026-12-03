@@ -1,0 +1,22 @@
+{
+  "title": "Gap-Free Largest and Rightmost Eigenvalue Algorithms for Nonnormal Matrices via Matrix-Vector Queries (FORM-21771)",
+  "description": "Complete resolution of Problem 3.9 (problem:gapfreelambda) and the companion rightmost-eigenvalue variant from Section 3.5 ('Largest / rightmost eigenvalue') of 'Linear Systems and Eigenvalue Problems: Open Questions from a Simons Workshop' (arXiv:2602.05394, Feb 2026). Constructs a randomized matrix-vector query algorithm using O(eps^{-2} log(n kappa_V / (eps delta))) matvecs (via Krylov reuse across an (eps/8)-net on the unit circle; or O(eps^{-3} log(...)) direct shifted power iterations) returning lambda in C within eps |lambda_1| of an eigenvalue lambda' satisfying |lambda'| >= (1 - eps)|lambda_1| with probability >= 1 - delta, a companion O(eps^{-4} log(n kappa_V / (eps delta))) matvec algorithm for rightmost eigenvalues via real shift + spectral filtering + vertical quadratic shift, and a matching >= n deterministic matvec lower bound. Formalized in pure Lean 4 (v4.36.0) core (zero external imports, standard axioms only) and verified over exact rationals in Python.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "sntntHb",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "keywords": [
+    "matrix-vector query algorithms",
+    "nonnormal matrices",
+    "spectral radius",
+    "rightmost eigenvalue",
+    "Krylov methods",
+    "numerical linear algebra",
+    "Lean 4"
+  ],
+  "notes": "Standalone Lean 4 (v4.36.0) core formalization (zero external imports) and pure-stdlib exact verifier for FORM-21771 Problem 3.9 (problem:gapfreelambda)."
+}

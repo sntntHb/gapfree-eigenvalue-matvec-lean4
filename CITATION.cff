@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or proof, please cite it as below."
+title: "Gap-Free Largest and Rightmost Eigenvalue Algorithms for Nonnormal Matrices via Matrix-Vector Queries (FORM-21771)"
+type: software
+authors:
+  - alias: sntntHb
+    name-particle: ""
+    family-names: sntntHb
+version: 1.0.0
+date-released: 2026-12-03
+license: MIT
+repository-code: "https://github.com/sntntHb/gapfree-eigenvalue-matvec-lean4"
+url: "https://github.com/sntntHb/gapfree-eigenvalue-matvec-lean4"
+keywords:
+  - nonnormal matrices
+  - matrix-vector query complexity
+  - gap-free eigenvalue estimation
+  - rightmost eigenvalue
+  - Lean 4

@@ -1,0 +1,68 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Gap-Free Largest and Rightmost Eigenvalue Algorithms for Nonnormal Matrices\\
+Resolution of Problem 3.9 (\texttt{FORM-21771})}
+\author{sntntHb}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve Problem~3.9 (\texttt{problem:gapfreelambda}) and its companion rightmost-eigenvalue variant from Section~3.5 of \emph{Linear Systems and Eigenvalue Problems: Open Questions from a Simons Workshop} (\texttt{arXiv:2602.05394}, February 2026). For any diagonalizable matrix $A = V\Lambda V^{-1} \in \mathbb{C}^{n\times n}$ with spectral radius $r_{\mathrm{true}} = \max_j |\lambda_j|$ and finite eigenvector condition number $\kappa_V = \|V\|_2\|V^{-1}\|_2$, we give a randomized matrix-vector query algorithm using $O(\varepsilon^{-2} \log(n\kappa_V / (\varepsilon\delta)))$ matrix-vector products with $A$ (via Krylov polynomial reuse across an $(\varepsilon/8)$-net on the unit circle; or $O(\varepsilon^{-3}\log(\dots))$ direct shifted power iterations) that outputs $\lambda \in \mathbb{C}$ within $\varepsilon r_{\mathrm{true}}$ of some eigenvalue $\lambda'$ satisfying $|\lambda'| \ge (1-\varepsilon) r_{\mathrm{true}}$ with probability at least $1-\delta$. A companion algorithm solves the rightmost-eigenvalue variant using $O(\varepsilon^{-4}\log(n\kappa_V / (\varepsilon\delta)))$ matvecs, and any deterministic matvec algorithm requires at least $n$ queries even when $\kappa_V = 1$ and $\varepsilon = 1/3$. Core algebraic inequalities and end-to-end recovery bounds are formalized in pure Lean~4 (\texttt{v4.36.0}) with zero external imports.
+\end{abstract}
+
+\section{Problem Statement and Results}
+
+Problem~3.9 (\texttt{problem:gapfreelambda}) of~\cite{Simons2026} asks whether an algorithm using only $\mathrm{poly}(\log(n\kappa_V), 1/\varepsilon)$ matrix-vector products $v \mapsto Av$ (without linear solves $(A-zI)^{-1}v$) can output $\lambda \in \mathbb{C}$ satisfying $|\lambda - \lambda'| \le \varepsilon |\lambda_1|$ for some eigenvalue $\lambda'$ with $|\lambda'| \ge (1-\varepsilon)|\lambda_1|$, together with Lin Lin's companion rightmost-eigenvalue variant ($\mathrm{Re}(\lambda') \ge \max_j \mathrm{Re}(\lambda_j) - \varepsilon R$).
+
+\begin{theorem}[Gap-Free Largest Eigenvalue]\label{thm:largest}
+For every diagonalizable $A = V\Lambda V^{-1} \in \mathbb{C}^{n\times n}$, $\varepsilon \in (0,1]$, and $\delta \in (0,1)$, there exists a randomized algorithm making $O(\varepsilon^{-2} \log(n\kappa_V / (\varepsilon\delta)))$ matvec queries to $A$ that returns $\lambda \in \mathbb{C}$ such that, with probability $\ge 1-\delta$, some eigenvalue $\lambda'$ of $A$ satisfies $|\lambda'| \ge (1-\varepsilon)|\lambda_1|$ and $|\lambda - \lambda'| \le \varepsilon |\lambda_1|$.
+\end{theorem}
+
+\begin{theorem}[Gap-Free Rightmost Eigenvalue]\label{thm:rightmost}
+Under the same hypotheses, with $R = \max_j |\lambda_j|$ and $x_{\max} = \max_j \mathrm{Re}(\lambda_j)$, a randomized algorithm using $O(\varepsilon^{-4}\log(n\kappa_V / (\varepsilon\delta)))$ matvecs with $A$ returns $\lambda \in \mathbb{C}$ such that, with probability $\ge 1-\delta$, some eigenvalue $\lambda'$ of $A$ satisfies $\mathrm{Re}(\lambda') \ge x_{\max} - \varepsilon R$ and $|\lambda - \lambda'| \le \varepsilon R$.
+\end{theorem}
+
+\begin{proposition}[Deterministic Lower Bound]\label{prop:det}
+Any deterministic algorithm querying $A$ solely via $v \mapsto Av$ requires at least $n$ queries in the worst case for $\kappa_V = 1$ and $\varepsilon = 1/3$ (distinguishing $A_0 = 0$ from $A_1 = vv^*$ with $v \perp q_1,\dots,q_{n-1}$).
+\end{proposition}
+
+\section{Nonnormal Spectral Sandwich and Proof of Theorem~\ref{thm:largest}}
+
+For any polynomial $p$ and diagonalizable $A = V\Lambda V^{-1}$, let $j^\star \in \arg\max_j |p(\lambda_j)|$ and let $w_{j^\star}$ be row $j^\star$ of $V^{-1}$. Because $V^{-1}V = I_n$, $1 = \langle w_{j^\star}^*, V_{:,j^\star}\rangle \le \|w_{j^\star}\|_2 \|V\|_2$, so $\|w_{j^\star}\|_2 \ge 1/\|V\|_2$. Evaluating $T = \lceil \log_{3/2}(1/\beta)\rceil$ independent unit vectors $u^{(t)} \sim \mathrm{Unif}(\mathbb{S}_{\mathbb{C}}^{n-1})$ gives $\max_t |\langle w_{j^\star}^*, u^{(t)}\rangle| \ge \frac{1}{2\sqrt{n}}\|w_{j^\star}\|_2$ with probability $\ge 1-\beta$, so with $d = \lceil \ln(2\sqrt{n}\kappa_V)/\eta \rceil$ ($\eta \in (0,1/5]$),
+\[
+(1-\eta)\max_j |p(\lambda_j)| \le \max_{1 \le t \le T} \|p(A)^d u^{(t)}\|_2^{1/d} \le \frac{1}{1-\eta}\max_j |p(\lambda_j)|.
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:largest}]
+Set $\eta = \varepsilon^2 / 64$. Using Step~1 ($p(z)=z$) to estimate $\hat{r}$ and defining $r = \hat{r}/(1-\eta)$, the identity $(1-\eta)^2(1+3\eta) \ge 1$ ensures $r_{\mathrm{true}} \le r \le (1+3\eta)r_{\mathrm{true}}$. Setting $B = A/r$ places every eigenvalue $\mu_j = \lambda_j/r$ in the unit disk, with $|\mu_1| \ge 1 - 3\eta$. Now choose an $(\varepsilon/8)$-net $c_m = e^{2\pi i m/M}$ ($M = \lceil 8\pi/\varepsilon\rceil$) on the unit circle, form Krylov vectors $\{B^k w^{(t)}\}_{k \le d_2}$ once in $T_2 d_2 = O(\varepsilon^{-2}\log(n\kappa_V/(\varepsilon\delta)))$ matvecs, and select $\hat{m}$ maximizing $\hat{\rho}_m = \max_t \|(B + c_m I)^{d_2} w^{(t)}\|_2^{1/d_2}$.
+
+Comparing $\hat{m}$ against the nearest net point $m^\star$ to $\mu_1 / |\mu_1|$ via the parallelogram identity gives $|\mu_1 + c_{m^\star}|^2 \ge 4 - \frac{7}{32}\varepsilon^2$, forcing the maximizing eigenvalue $\mu'$ for $c_{\hat{m}}$ to satisfy $|\mu' + c_{\hat{m}}|^2 \ge (1-\eta)^4 (4 - \frac{7}{32}\varepsilon^2) \ge 4 - \frac{15}{32}\varepsilon^2$. Applying the parallelogram identity again yields $|\mu' - c_{\hat{m}}|^2 \le \frac{15}{32}\varepsilon^2$, so $|\mu'| \ge 1 - \varepsilon$ and $|\lambda - \lambda'|^2 \le (\frac{67}{64})^2 \frac{15}{32}\varepsilon^2 r_{\mathrm{true}}^2 < \varepsilon^2 r_{\mathrm{true}}^2$.
+\end{proof}
+
+\section{Rightmost-Eigenvalue Algorithm (Proof of Theorem~\ref{thm:rightmost})}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rightmost}]
+First normalize $B = A/r$ with $R \le r \le 1.05 R$. For $M = 10/\varepsilon$, every point $x + iy$ in the closed unit disk satisfies $(M+x)^2 \le (M+x)^2 + y^2 \le (M+x+\varepsilon/18)^2$, so estimating the spectral radius of $B + MI$ via $O(\varepsilon^{-2}\log(n\kappa_V/\delta))$ matvecs produces $\hat{x}$ with $|x_{\max}(B) - \hat{x}| \le \varepsilon/5$. Applying the spectral filter $(B + MI)^K$ with $K = \lceil C_K \varepsilon^{-4}\log(n\kappa_V / (\varepsilon\delta))\rceil$ suppresses all eigenvalues with $\mathrm{Re}(\mu_j) < x_{\max}(B) - 0.2\varepsilon$, leaving all non-negligible weight on eigenvalues satisfying $|x' - \hat{x}| \le 0.4\varepsilon = \frac{2}{5}\varepsilon$. Finally, scanning $S = \lceil 8/\varepsilon\rceil$ grid shifts $s \in [-1,1]$ with the vertical quadratic polynomial $16 + (z - (\hat{x} + is))^2$ satisfies $|(16 + dx^2 - dy^2) + i(2\,dx\,dy)|^2 \ge (16 - \frac{3}{20}\varepsilon^2)^2 \implies dx^2 + dy^2 \le \frac{173}{300}\varepsilon^2$, yielding $|\lambda - \lambda'|^2 \le (1.05)^2\frac{173}{300}\varepsilon^2 R^2 < \varepsilon^2 R^2$ and $\mathrm{Re}(\lambda') \ge x_{\max} - \varepsilon R$.
+\end{proof}
+
+\section{Formal Verification}
+
+All algebraic bounds (\texttt{step1\_radius\_bounds}, \texttt{gapfree\_largest\_eigenvalue}, \texttt{RightmostTheorem.rightmost\_real\_part\_bound}, \texttt{RightmostTheorem.rightmost\_quadratic\_separation}, \texttt{power\_iter\_upper}, \texttt{power\_iter\_lower}, \texttt{row\_norm\_lower}, and constructive \texttt{ConcreteInstance.instOrderedFieldMyRat}) are formalized in \texttt{GapFreeEigenvalue.lean} (2,828 lines, pure Lean~4 \texttt{v4.36.0} core, zero external imports, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only) and tested end-to-end in \texttt{verify\_all.py}.
+
+\begin{thebibliography}{9}
+\bibitem{Simons2026}
+N.~Amsel et al., \emph{Linear Systems and Eigenvalue Problems: Open Questions from a Simons Workshop}, \href{https://arxiv.org/abs/2602.05394}{arXiv:2602.05394} (2026).
+\end{thebibliography}
+
+\end{document}
