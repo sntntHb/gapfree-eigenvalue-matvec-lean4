@@ -2,6 +2,7 @@
 
 [![Lean 4](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://lean-lang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![unsolved-science PR #4141](https://img.shields.io/badge/unsolved--science-PR%20%234141-purple.svg)](https://github.com/Okidoki9903/unsolved-science/pull/4141)
 
 This repository resolves **Problem 3.9 (`problem:gapfreelambda`)** and the companion **rightmost-eigenvalue variant** in Section 3.5 (*Largest / rightmost eigenvalue*) of *Linear Systems and Eigenvalue Problems: Open Questions from a Simons Workshop* ([arXiv:2602.05394](https://arxiv.org/abs/2602.05394), February 2026):
 
