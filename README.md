@@ -1,5 +1,7 @@
 # Gap-Free Largest and Rightmost Eigenvalue Algorithms via Matrix-Vector Queries (`FORM-21771`)
 
+[![Verify Lean 4](https://github.com/sntntHb/gapfree-eigenvalue-matvec-lean4/actions/workflows/verify.yml/badge.svg)](https://github.com/sntntHb/gapfree-eigenvalue-matvec-lean4/actions/workflows/verify.yml)
+
 [![Lean 4](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://lean-lang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![unsolved-science PR #4141](https://img.shields.io/badge/unsolved--science-PR%20%234141-purple.svg)](https://github.com/Okidoki9903/unsolved-science/pull/4141)
